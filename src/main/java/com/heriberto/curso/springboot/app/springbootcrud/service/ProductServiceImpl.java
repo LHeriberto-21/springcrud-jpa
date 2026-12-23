@@ -16,7 +16,7 @@ public class ProductServiceImpl implements ProductService {
     private ProductRepository productRepository;
 
 
-    @Transactional(readOnly = true)
+    @Transactional
     @Override
     public List<Product> findAll() {
         return productRepository.findAll();

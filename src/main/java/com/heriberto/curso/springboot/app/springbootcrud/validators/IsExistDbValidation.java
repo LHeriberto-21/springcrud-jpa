@@ -4,7 +4,6 @@ import com.heriberto.curso.springboot.app.springbootcrud.service.ProductService;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
 
 public class IsExistDbValidation implements ConstraintValidator<IsExistDb, String> {
 
