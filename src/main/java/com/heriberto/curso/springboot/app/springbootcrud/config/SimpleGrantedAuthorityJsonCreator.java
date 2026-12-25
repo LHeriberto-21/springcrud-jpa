@@ -2,7 +2,6 @@ package com.heriberto.curso.springboot.app.springbootcrud.config;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 public abstract class SimpleGrantedAuthorityJsonCreator {
 
