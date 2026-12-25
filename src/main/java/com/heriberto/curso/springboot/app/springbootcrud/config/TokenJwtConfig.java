@@ -2,16 +2,20 @@ package com.heriberto.curso.springboot.app.springbootcrud.config;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 import javax.crypto.SecretKey;
-import java.util.Collection;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 
 public class TokenJwtConfig {
+
+    @Value("${jwt.secret.key}")
+    private static String JWT_SECRET_PROPERTIES;
 
     private static final SecretKey SECRET_KEY = Jwts.SIG.HS256.key().build();
     private static final String PREFIX_TOKEN = "Bearer ";
@@ -48,9 +52,9 @@ public class TokenJwtConfig {
         return Jwts.builder()
                 .subject(authentication.getName())
                 .claims(getClaims())
-                .expiration(new Date(System.currentTimeMillis() + 3600 * 1000))
                 .issuedAt(new Date())
-                .signWith(getSecretKey())
+                .expiration(new Date(System.currentTimeMillis() + 3600 * 1000))
+                .signWith(SECRET_KEY)
                 .compact();
     }
 
@@ -58,11 +62,13 @@ public class TokenJwtConfig {
         return authentication.getName();
     }
 
-    public List<String> getRoles() {
+    public List<SimpleGrantedAuthority> getRoles() {
         return authentication.getAuthorities()
                 .stream()
-                .map(GrantedAuthority::getAuthority).filter(Objects::nonNull)
+                .map(GrantedAuthority::getAuthority)
+                .filter(Objects::nonNull)
                 .filter(auth -> auth.startsWith("ROLE_"))
+                .map(SimpleGrantedAuthority::new)
                 .toList();
     }
 
@@ -79,7 +85,7 @@ public class TokenJwtConfig {
         return Jwts.parser()
                 .verifyWith(SECRET_KEY)
                 .build()
-                .parseEncryptedClaims(token)
+                .parseSignedClaims(token)
                 .getPayload();
     }
 

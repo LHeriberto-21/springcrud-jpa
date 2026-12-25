@@ -2,27 +2,23 @@ package com.heriberto.curso.springboot.app.springbootcrud.config.filter;
 
 import com.heriberto.curso.springboot.app.springbootcrud.config.TokenJwtConfig;
 import com.heriberto.curso.springboot.app.springbootcrud.entities.User;
-import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.Jwts;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import tools.jackson.core.exc.StreamReadException;
 import tools.jackson.databind.DatabindException;
 import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
-import java.util.Collection;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -35,10 +31,11 @@ public class JwtAuthenticationFilter extends UsernamePasswordAuthenticationFilte
         this.authenticationManager = authenticationManager;
     }
 
+    @NullMarked
     @Override
     public Authentication attemptAuthentication(
-            @NonNull HttpServletRequest request,
-            @NonNull HttpServletResponse response) throws AuthenticationException {
+            HttpServletRequest request,
+            HttpServletResponse response) throws AuthenticationException {
         User user;
         String username;
         String password;
