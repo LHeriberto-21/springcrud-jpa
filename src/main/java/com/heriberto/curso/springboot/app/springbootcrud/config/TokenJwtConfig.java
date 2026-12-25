@@ -43,17 +43,18 @@ public class TokenJwtConfig {
     public String buildHeader() {
         return getPrefixToken() + getToken();
     }
+
     public String getToken() {
         return Jwts.builder()
                 .subject(authentication.getName())
                 .claims(getClaims())
-                .expiration(new Date(System.currentTimeMillis() +  3600 * 1000 ))
+                .expiration(new Date(System.currentTimeMillis() + 3600 * 1000))
                 .issuedAt(new Date())
                 .signWith(getSecretKey())
                 .compact();
     }
 
-    public String  getUsername() {
+    public String getUsername() {
         return authentication.getName();
     }
 
@@ -65,13 +66,21 @@ public class TokenJwtConfig {
                 .toList();
     }
 
-    public Claims getClaims(){
+    public Claims getClaims() {
         return Jwts.claims()
-                .add("authorities", getRoles()
-                )
+                .add("authorities", getRoles())
                 .add("username", getUsername())
                 .build();
     }
 
+    public static Claims getPayload(String bearer) {
+        String token = bearer.replace(PREFIX_TOKEN, "");
+
+        return Jwts.parser()
+                .verifyWith(SECRET_KEY)
+                .build()
+                .parseEncryptedClaims(token)
+                .getPayload();
+    }
 
 }
