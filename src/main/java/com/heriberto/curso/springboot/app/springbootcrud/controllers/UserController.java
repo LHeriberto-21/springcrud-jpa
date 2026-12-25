@@ -35,10 +35,7 @@ public class UserController {
 
     @PostMapping("/register")
     public ResponseEntity<?> register(@Valid @RequestBody User user, BindingResult result) {
-        if (result.hasErrors()) {
-            return validation(result);
-        }
-        // user.setAdmin(false);
+        user.setAdmin(false);
         return create(user, result);
     }
 

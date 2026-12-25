@@ -1,8 +1,12 @@
 package com.heriberto.curso.springboot.app.springbootcrud.config;
 
+import com.heriberto.curso.springboot.app.springbootcrud.config.filter.JwtAuthenticationFilter;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -13,24 +17,34 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration
 public class SpringSecurityConfig {
 
-    @Bean
+    @Autowired
+    private AuthenticationConfiguration authenticationConfiguration;
+
+    @Bean("passwordEncoder")
     PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    AuthenticationManager authenticationManager() {
+        return authenticationConfiguration.getAuthenticationManager();
+    }
+
+    @Bean
+    SecurityFilterChain securityFilterChain(HttpSecurity http) {
         return http.authorizeHttpRequests(
                         (auth) -> auth
-                                .requestMatchers(HttpMethod.GET, "/users")
+                                .requestMatchers(HttpMethod.GET,"/users")
                                 .permitAll()
                                 .requestMatchers(HttpMethod.POST, "/users/register")
                                 .permitAll()
                                 .anyRequest()
                                 .authenticated())
+                .addFilter(new JwtAuthenticationFilter(authenticationManager()))
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(management -> management
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .build();
     }
+
 }

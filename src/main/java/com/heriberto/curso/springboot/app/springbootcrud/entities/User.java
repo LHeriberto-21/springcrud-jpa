@@ -1,11 +1,15 @@
 package com.heriberto.curso.springboot.app.springbootcrud.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.heriberto.curso.springboot.app.springbootcrud.validators.ExistByUsername;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Entity
 @Table(name = "users")
@@ -15,17 +19,22 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(unique = true)
+
+    @ExistByUsername
     @NotBlank
     @Size(min = 4, max = 15)
+    @Column(unique = true)
     private String username;
 
     @NotBlank
+    // Excluir atributos para el cliente (GET), añadirlo cuando se manda (POST)
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
 
     private boolean enabled;
 
-    @ManyToMany
+    @JsonIgnoreProperties({"users", "handler", "hibernateLazyInitializer"})
+    @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "users_roles",
             joinColumns = @JoinColumn(name = "id_user"),
@@ -35,9 +44,12 @@ public class User {
     private List<Role> roles;
 
     @Transient
-    // @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private boolean admin;
 
+    public User() {
+        this.roles = new ArrayList<>();
+    }
 
     @PrePersist
     public void prePersist() {
@@ -90,5 +102,18 @@ public class User {
 
     public void setAdmin(boolean admin) {
         this.admin = admin;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        User user = (User) o;
+        return Objects.equals(id, user.id) && Objects.equals(username, user.username);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, username);
     }
 }
